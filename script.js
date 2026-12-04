@@ -3,25 +3,22 @@
    SOCIAL NETWORK INTELLIGENCE
    FILE: script.js
    Main Application Controller
-
    Developed by: Sabarish P
    Department: Information Technology
    ============================================================ */
 
 "use strict";
 
-/* ============================================================
-   1. APPLICATION CONFIGURATION
-   ============================================================ */
-
 const App = (() => {
+
+    /* ========================================================
+       1. CONFIGURATION
+       ======================================================== */
 
     const CONFIG = {
         appName: "Social Network Intelligence",
         version: "1.0.0",
-        maxNodes: 30,
-        animationSpeed: 300,
-        defaultTheme: "dark"
+        maxNodes: 30
     };
 
     /* ========================================================
@@ -33,12 +30,10 @@ const App = (() => {
     let matrix = [];
     let analysis = null;
     let graph = null;
-
-    let selectedNode = null;
-    let searchQuery = "";
+    let nextNodeNumber = 7;
 
     /* ========================================================
-       3. DOM ELEMENT REFERENCES
+       3. HTML ELEMENT REFERENCES
        ======================================================== */
 
     const elements = {};
@@ -46,20 +41,35 @@ const App = (() => {
     function initializeElements() {
 
         const ids = [
-            "networkCanvas",
-            "nodeCount",
-            "edgeCount",
+            "loader",
+            "totalNodes",
+            "totalEdges",
+            "matrixSize",
             "networkDensity",
+            "networkCanvas",
+            "graphPlaceholder",
+            "graphStatus",
             "centralNode",
+            "connectivityResult",
+            "patternResult",
+            "findingCount",
+            "findingsList",
             "matrixContainer",
-            "nodeList",
-            "searchInput",
-            "addNodeBtn",
-            "resetBtn",
-            "exportBtn",
-            "refreshBtn",
-            "connectionStatus",
-            "analysisPanel"
+            "exportMatrix",
+            "refreshGraph",
+            "resetGraph",
+            "connectionForm",
+            "sourceNode",
+            "targetNode",
+            "nodeForm",
+            "newNodeName",
+            "simulatorMessage",
+            "resetNetwork",
+            "menuToggle",
+            "sidebar",
+            "themeInfo",
+            "notification",
+            "notificationText"
         ];
 
         ids.forEach(id => {
@@ -69,7 +79,7 @@ const App = (() => {
     }
 
     /* ========================================================
-       4. SAMPLE NETWORK DATA
+       4. SAMPLE NETWORK
        ======================================================== */
 
     function generateSampleData() {
@@ -94,6 +104,8 @@ const App = (() => {
             { source: "N5", target: "N6", weight: 4 }
         ];
 
+        nextNodeNumber = 7;
+
     }
 
     /* ========================================================
@@ -101,6 +113,10 @@ const App = (() => {
        ======================================================== */
 
     function performAnalysis() {
+
+        if (!window.MatrixEngine) {
+            throw new Error("MatrixEngine could not be loaded.");
+        }
 
         matrix = MatrixEngine.generateAdjacencyMatrix(
             nodes,
@@ -122,8 +138,14 @@ const App = (() => {
 
         if (!analysis) return;
 
-        setText("nodeCount", analysis.nodeCount);
-        setText("edgeCount", analysis.edgeCount);
+        setText("totalNodes", String(analysis.nodeCount).padStart(2, "0"));
+
+        setText("totalEdges", String(analysis.edgeCount).padStart(2, "0"));
+
+        setText(
+            "matrixSize",
+            `${analysis.nodeCount} × ${analysis.nodeCount}`
+        );
 
         setText(
             "networkDensity",
@@ -138,10 +160,25 @@ const App = (() => {
         );
 
         setText(
-            "connectionStatus",
-            analysis.isConnected
-                ? "Connected"
-                : "Disconnected"
+            "connectivityResult",
+            analysis.isConnected ? "Connected" : "Disconnected"
+        );
+
+        const maximumDegree = Math.max(
+            0,
+            ...analysis.degrees
+        );
+
+        const averageDegree = analysis.nodeCount
+            ? (analysis.degrees.reduce((a, b) => a + b, 0) /
+                analysis.nodeCount)
+            : 0;
+
+        setText(
+            "patternResult",
+            maximumDegree > averageDegree * 1.5
+                ? "Hub-led"
+                : "Distributed"
         );
 
     }
@@ -157,7 +194,7 @@ const App = (() => {
     }
 
     /* ========================================================
-       7. MATRIX VISUALIZATION
+       7. ADJACENCY MATRIX
        ======================================================== */
 
     function renderMatrix() {
@@ -169,21 +206,19 @@ const App = (() => {
         container.replaceChildren();
 
         const table = document.createElement("table");
-
         table.className = "matrix-table";
 
         const thead = document.createElement("thead");
         const headerRow = document.createElement("tr");
 
-        const emptyHeader = document.createElement("th");
-        emptyHeader.textContent = "NODE";
+        const firstHeader = document.createElement("th");
+        firstHeader.textContent = "NODE";
 
-        headerRow.appendChild(emptyHeader);
+        headerRow.appendChild(firstHeader);
 
         nodes.forEach(node => {
 
             const th = document.createElement("th");
-
             th.textContent = node.id;
 
             headerRow.appendChild(th);
@@ -199,7 +234,6 @@ const App = (() => {
             const tr = document.createElement("tr");
 
             const rowHeader = document.createElement("th");
-
             rowHeader.textContent = nodes[index].id;
 
             tr.appendChild(rowHeader);
@@ -223,159 +257,36 @@ const App = (() => {
         });
 
         table.append(thead, tbody);
-
         container.appendChild(table);
 
     }
 
     /* ========================================================
-       8. NODE LIST
-       ======================================================== */
-
-    function renderNodeList() {
-
-        const container = elements.nodeList;
-
-        if (!container) return;
-
-        container.replaceChildren();
-
-        const degrees = analysis.degrees;
-
-        nodes.forEach((node, index) => {
-
-            if (
-                searchQuery &&
-                !node.name.toLowerCase().includes(
-                    searchQuery.toLowerCase()
-                )
-            ) {
-                return;
-            }
-
-            const item = document.createElement("div");
-
-            item.className = "node-item";
-
-            if (selectedNode === node.id) {
-                item.classList.add("selected");
-            }
-
-            const name = document.createElement("span");
-
-            name.textContent = node.name;
-
-            const degree = document.createElement("span");
-
-            degree.textContent = degrees[index] + " connections";
-
-            degree.className = "node-degree";
-
-            item.append(name, degree);
-
-            item.addEventListener("click", () => {
-
-                selectedNode = node.id;
-
-                renderNodeList();
-
-                showNodeDetails(node);
-
-            });
-
-            container.appendChild(item);
-
-        });
-
-    }
-
-    /* ========================================================
-       9. NODE DETAILS
-       ======================================================== */
-
-    function showNodeDetails(node) {
-
-        const panel = elements.analysisPanel;
-
-        if (!panel) return;
-
-        const index = nodes.findIndex(
-            item => item.id === node.id
-        );
-
-        const degree = analysis.degrees[index];
-
-        const connections = edges.filter(
-            edge =>
-                edge.source === node.id ||
-                edge.target === node.id
-        );
-
-        panel.replaceChildren();
-
-        const heading = document.createElement("h3");
-
-        heading.textContent = node.name;
-
-        const identifier = document.createElement("p");
-
-        identifier.textContent = "Node ID: " + node.id;
-
-        const degreeInfo = document.createElement("p");
-
-        degreeInfo.textContent =
-            "Total connections: " + degree;
-
-        const connectionHeading = document.createElement("h4");
-
-        connectionHeading.textContent = "Connected Nodes";
-
-        const list = document.createElement("ul");
-
-        connections.forEach(edge => {
-
-            const connectedId =
-                edge.source === node.id
-                    ? edge.target
-                    : edge.source;
-
-            const connectedNode = nodes.find(
-                item => item.id === connectedId
-            );
-
-            if (!connectedNode) return;
-
-            const li = document.createElement("li");
-
-            li.textContent = connectedNode.name;
-
-            list.appendChild(li);
-
-        });
-
-        panel.append(
-            heading,
-            identifier,
-            degreeInfo,
-            connectionHeading,
-            list
-        );
-
-    }
-
-    /* ========================================================
-       10. GRAPH VISUALIZATION
+       8. NETWORK GRAPH
        ======================================================== */
 
     function initializeGraph() {
 
         const canvas = elements.networkCanvas;
 
-        if (!canvas) return;
+        if (!canvas) {
+            console.warn("Network canvas was not found.");
+            return;
+        }
+
+        if (!window.GraphRenderer) {
+            throw new Error("GraphRenderer could not be loaded.");
+        }
 
         graph = GraphRenderer.create(canvas);
 
         graph.update(nodes, edges);
+
+        if (elements.graphPlaceholder) {
+            elements.graphPlaceholder.style.display = "none";
+        }
+
+        setText("graphStatus", "STATUS: ACTIVE");
 
     }
 
@@ -388,89 +299,253 @@ const App = (() => {
     }
 
     /* ========================================================
-       11. SEARCH FUNCTION
+       9. INTELLIGENCE FINDINGS
        ======================================================== */
 
-    function initializeSearch() {
+    function renderFindings() {
 
-        const input = elements.searchInput;
+        const container = elements.findingsList;
 
-        if (!input) return;
+        if (!container || !analysis) return;
 
-        input.addEventListener("input", event => {
+        container.replaceChildren();
 
-            searchQuery = event.target.value.trim();
+        const central = analysis.centralNode;
 
-            renderNodeList();
+        const findings = [];
+
+        if (central) {
+
+            findings.push({
+                title: "Central Node Identified",
+                description:
+                    `${central.node.name} has the highest number of direct connections (${central.degree}).`
+            });
+
+        }
+
+        findings.push({
+            title: "Network Connectivity",
+            description: analysis.isConnected
+                ? "All nodes belong to one connected component."
+                : `${analysis.componentCount} separate connected components were identified.`
+        });
+
+        findings.push({
+            title: "Connection Density",
+            description:
+                `The network density is ${analysis.densityPercentage}%, based on the current simulated connections.`
+        });
+
+        findings.forEach((finding, index) => {
+
+            const item = document.createElement("div");
+            item.className = "finding-item";
+
+            const number = document.createElement("span");
+            number.className = "finding-number";
+            number.textContent = String(index + 1).padStart(2, "0");
+
+            const content = document.createElement("div");
+
+            const heading = document.createElement("strong");
+            heading.textContent = finding.title;
+
+            const description = document.createElement("p");
+            description.textContent = finding.description;
+
+            content.append(heading, description);
+            item.append(number, content);
+
+            container.appendChild(item);
+
+        });
+
+        setText(
+            "findingCount",
+            `${findings.length} FINDINGS`
+        );
+
+    }
+
+    /* ========================================================
+       10. SIMULATOR DROPDOWNS
+       ======================================================== */
+
+    function renderNodeOptions() {
+
+        const source = elements.sourceNode;
+        const target = elements.targetNode;
+
+        [source, target].forEach(select => {
+
+            if (!select) return;
+
+            const previousValue = select.value;
+
+            select.replaceChildren();
+
+            const placeholder = document.createElement("option");
+            placeholder.value = "";
+            placeholder.textContent = "Select node";
+
+            select.appendChild(placeholder);
+
+            nodes.forEach(node => {
+
+                const option = document.createElement("option");
+
+                option.value = node.id;
+                option.textContent = `${node.name} (${node.id})`;
+
+                select.appendChild(option);
+
+            });
+
+            if (nodes.some(node => node.id === previousValue)) {
+                select.value = previousValue;
+            }
 
         });
 
     }
 
     /* ========================================================
-       12. ADD NODE
+       11. NOTIFICATION SYSTEM
        ======================================================== */
 
-    function addNode() {
+    function showMessage(message) {
 
-        if (nodes.length >= CONFIG.maxNodes) {
+        const notification = elements.notification;
+        const notificationText = elements.notificationText;
+        const simulatorMessage = elements.simulatorMessage;
 
-            showMessage("Maximum node limit reached.");
+        if (notification && notificationText) {
 
-            return;
+            notificationText.textContent = message;
+
+            notification.classList.add("show");
+
+            clearTimeout(showMessage.timer);
+
+            showMessage.timer = setTimeout(() => {
+                notification.classList.remove("show");
+            }, 2800);
 
         }
 
-        const name = prompt("Enter node name:");
+        if (simulatorMessage) {
+            simulatorMessage.textContent = message;
+        }
 
-        if (!name || !name.trim()) return;
+    }
 
-        const id = "N" + (nodes.length + 1);
+    /* ========================================================
+       12. ADD NETWORK NODE
+       ======================================================== */
+
+    function addNode(name) {
+
+        const cleanName = String(name || "").trim();
+
+        if (!cleanName) {
+            showMessage("Please enter a node name.");
+            return false;
+        }
+
+        if (nodes.length >= CONFIG.maxNodes) {
+            showMessage("Maximum node limit reached.");
+            return false;
+        }
+
+        const duplicate = nodes.some(
+            node => node.name.toLowerCase() === cleanName.toLowerCase()
+        );
+
+        if (duplicate) {
+            showMessage("A node with this name already exists.");
+            return false;
+        }
+
+        const id = "N" + nextNodeNumber++;
 
         nodes.push({
             id,
-            name: name.trim()
+            name: cleanName
         });
 
         refreshApplication();
 
-        showMessage("Node added successfully.");
+        showMessage("Network node added successfully.");
+
+        return true;
 
     }
 
     /* ========================================================
-       13. RESET NETWORK
+       13. CREATE CONNECTION
+       ======================================================== */
+
+    function addConnection(sourceId, targetId) {
+
+        if (!sourceId || !targetId) {
+            showMessage("Please select both nodes.");
+            return false;
+        }
+
+        if (sourceId === targetId) {
+            showMessage("A node cannot connect to itself.");
+            return false;
+        }
+
+        const exists = edges.some(edge =>
+            (edge.source === sourceId && edge.target === targetId) ||
+            (edge.source === targetId && edge.target === sourceId)
+        );
+
+        if (exists) {
+            showMessage("This connection already exists.");
+            return false;
+        }
+
+        edges.push({
+            source: sourceId,
+            target: targetId,
+            weight: 1
+        });
+
+        refreshApplication();
+
+        showMessage("Connection created successfully.");
+
+        return true;
+
+    }
+
+    /* ========================================================
+       14. RESET NETWORK
        ======================================================== */
 
     function resetNetwork() {
 
-        const confirmed = confirm(
-            "Reset the network to its original sample data?"
-        );
-
-        if (!confirmed) return;
-
         generateSampleData();
-
-        selectedNode = null;
-
-        searchQuery = "";
-
-        if (elements.searchInput) {
-            elements.searchInput.value = "";
-        }
 
         refreshApplication();
 
-        showMessage("Network reset successfully.");
+        showMessage("Default network restored successfully.");
 
     }
 
     /* ========================================================
-       14. CSV EXPORT
+       15. CSV EXPORT
        ======================================================== */
 
     function exportCSV() {
+
+        if (!window.MatrixEngine) {
+            showMessage("Matrix engine is unavailable.");
+            return;
+        }
 
         const csv = MatrixEngine.exportMatrixCSV(
             nodes,
@@ -478,11 +553,8 @@ const App = (() => {
         );
 
         if (!csv) {
-
-            showMessage("Unable to export matrix.");
-
+            showMessage("Unable to export the matrix.");
             return;
-
         }
 
         const blob = new Blob(
@@ -495,23 +567,20 @@ const App = (() => {
         const link = document.createElement("a");
 
         link.href = url;
-
-        link.download = "network-adjacency-matrix.csv";
+        link.download = "social-network-adjacency-matrix.csv";
 
         document.body.appendChild(link);
-
         link.click();
-
         link.remove();
 
         URL.revokeObjectURL(url);
 
-        showMessage("CSV exported successfully.");
+        showMessage("CSV file exported successfully.");
 
     }
 
     /* ========================================================
-       15. APPLICATION REFRESH
+       16. APPLICATION REFRESH
        ======================================================== */
 
     function refreshApplication() {
@@ -522,43 +591,11 @@ const App = (() => {
 
         renderMatrix();
 
-        renderNodeList();
+        renderFindings();
+
+        renderNodeOptions();
 
         updateGraph();
-
-    }
-
-    /* ========================================================
-       16. MESSAGE SYSTEM
-       ======================================================== */
-
-    function showMessage(message) {
-
-        let toast = document.getElementById("appToast");
-
-        if (!toast) {
-
-            toast = document.createElement("div");
-
-            toast.id = "appToast";
-
-            toast.className = "app-toast";
-
-            document.body.appendChild(toast);
-
-        }
-
-        toast.textContent = message;
-
-        toast.classList.add("show");
-
-        clearTimeout(toast.timer);
-
-        toast.timer = setTimeout(() => {
-
-            toast.classList.remove("show");
-
-        }, 2500);
 
     }
 
@@ -568,29 +605,22 @@ const App = (() => {
 
     function initializeEvents() {
 
-        if (elements.addNodeBtn) {
-            elements.addNodeBtn.addEventListener(
-                "click",
-                addNode
-            );
-        }
+        /* Export matrix */
 
-        if (elements.resetBtn) {
-            elements.resetBtn.addEventListener(
-                "click",
-                resetNetwork
-            );
-        }
+        if (elements.exportMatrix) {
 
-        if (elements.exportBtn) {
-            elements.exportBtn.addEventListener(
+            elements.exportMatrix.addEventListener(
                 "click",
                 exportCSV
             );
+
         }
 
-        if (elements.refreshBtn) {
-            elements.refreshBtn.addEventListener(
+        /* Refresh graph */
+
+        if (elements.refreshGraph) {
+
+            elements.refreshGraph.addEventListener(
                 "click",
                 () => {
 
@@ -600,45 +630,205 @@ const App = (() => {
 
                     refreshApplication();
 
+                    showMessage("Network analysis refreshed.");
+
                 }
             );
+
+        }
+
+        /* Reset graph layout */
+
+        if (elements.resetGraph) {
+
+            elements.resetGraph.addEventListener(
+                "click",
+                () => {
+
+                    if (graph) {
+                        graph.refresh();
+                    }
+
+                    showMessage("Graph layout restored.");
+
+                }
+            );
+
+        }
+
+        /* Add node form */
+
+        if (elements.nodeForm) {
+
+            elements.nodeForm.addEventListener(
+                "submit",
+                event => {
+
+                    event.preventDefault();
+
+                    const input = elements.newNodeName;
+
+                    if (addNode(input.value)) {
+                        input.value = "";
+                    }
+
+                }
+            );
+
+        }
+
+        /* Create connection form */
+
+        if (elements.connectionForm) {
+
+            elements.connectionForm.addEventListener(
+                "submit",
+                event => {
+
+                    event.preventDefault();
+
+                    addConnection(
+                        elements.sourceNode.value,
+                        elements.targetNode.value
+                    );
+
+                    elements.connectionForm.reset();
+
+                }
+            );
+
+        }
+
+        /* Restore default network */
+
+        if (elements.resetNetwork) {
+
+            elements.resetNetwork.addEventListener(
+                "click",
+                resetNetwork
+            );
+
+        }
+
+        /* Mobile sidebar */
+
+        if (elements.menuToggle && elements.sidebar) {
+
+            elements.menuToggle.addEventListener(
+                "click",
+                () => {
+                    elements.sidebar.classList.toggle("open");
+                }
+            );
+
+        }
+
+        /* Close sidebar after navigation */
+
+        document.querySelectorAll(".nav-link").forEach(link => {
+
+            link.addEventListener("click", () => {
+
+                document.querySelectorAll(".nav-link").forEach(item => {
+                    item.classList.remove("active");
+                });
+
+                link.classList.add("active");
+
+                if (elements.sidebar) {
+                    elements.sidebar.classList.remove("open");
+                }
+
+            });
+
+        });
+
+        /* Project information */
+
+        if (elements.themeInfo) {
+
+            elements.themeInfo.addEventListener(
+                "click",
+                () => {
+                    showMessage(
+                        `${CONFIG.appName} | Version ${CONFIG.version} | Educational Demo`
+                    );
+                }
+            );
+
         }
 
     }
 
     /* ========================================================
-       18. INITIALIZATION
+       18. LOADING SCREEN
+       ======================================================== */
+
+    function hideLoader() {
+
+        const loader = elements.loader ||
+            document.getElementById("loader");
+
+        if (loader) {
+            loader.classList.add("hidden");
+        }
+
+    }
+
+    /* ========================================================
+       19. INITIALIZATION
        ======================================================== */
 
     function initialize() {
 
         initializeElements();
 
-        generateSampleData();
+        try {
 
-        performAnalysis();
+            generateSampleData();
 
-        initializeGraph();
+            performAnalysis();
 
-        updateStatistics();
+            initializeGraph();
 
-        renderMatrix();
+            updateStatistics();
 
-        renderNodeList();
+            renderMatrix();
 
-        initializeSearch();
+            renderFindings();
 
-        initializeEvents();
+            renderNodeOptions();
 
-        console.log(
-            CONFIG.appName + " v" + CONFIG.version +
-            " initialized successfully."
-        );
+            initializeEvents();
+
+            console.log(
+                `${CONFIG.appName} v${CONFIG.version} initialized successfully.`
+            );
+
+            showMessage("Network intelligence system ready.");
+
+        } catch (error) {
+
+            console.error(
+                "Application initialization failed:",
+                error
+            );
+
+            showMessage(
+                "Some application modules could not be initialized. Check the browser console."
+            );
+
+        } finally {
+
+            // Always remove the loading screen.
+            hideLoader();
+
+        }
 
     }
 
     /* ========================================================
-       19. PUBLIC API
+       20. PUBLIC API
        ======================================================== */
 
     return {
@@ -647,24 +837,42 @@ const App = (() => {
 
         refresh: refreshApplication,
 
+        reset: resetNetwork,
+
+        addNode,
+
+        addConnection,
+
+        exportCSV,
+
         getNodes: () => [...nodes],
 
         getEdges: () => [...edges],
 
-        getAnalysis: () => analysis,
-
-        exportCSV
+        getAnalysis: () => analysis
 
     };
 
 })();
 
 /* ============================================================
-   20. START APPLICATION
+   21. START APPLICATION
    ============================================================ */
 
-document.addEventListener("DOMContentLoaded", () => {
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        App.initialize,
+        { once: true }
+    );
+
+} else {
 
     App.initialize();
 
-});
+}
+
+/* ============================================================
+   END OF SOCIAL NETWORK INTELLIGENCE
+   ============================================================ */
