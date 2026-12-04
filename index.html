@@ -1,0 +1,778 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080b16">
+
+    <title>Social Network Intelligence | Cyber Analytics</title>
+
+    <meta name="description" content="An interactive social network intelligence platform using adjacency matrices, graph theory and network analysis.">
+    <meta name="keywords" content="Social Network Analysis, Adjacency Matrix, Graph Theory, Cybersecurity, Network Intelligence">
+    <meta name="author" content="Sabarish P">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="matrix.js" defer></script>
+    <script src="graph.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <!-- BACKGROUND EFFECTS -->
+    <div class="background-effects">
+        <div class="ambient ambient-one"></div>
+        <div class="ambient ambient-two"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <!-- LOADING SCREEN -->
+    <div id="loader" class="loader">
+        <div class="loader-content">
+            <div class="loader-logo">S<span>NI</span></div>
+            <div class="loader-line"></div>
+            <p>INITIALIZING NETWORK INTELLIGENCE...</p>
+        </div>
+    </div>
+
+    <!-- MAIN APPLICATION -->
+    <div class="app-shell">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+
+            <a href="#overview" class="brand">
+                <div class="brand-icon">
+                    <span>S</span>
+                </div>
+
+                <div class="brand-text">
+                    <h2>SNI<span>.</span></h2>
+                    <p>NETWORK INTELLIGENCE</p>
+                </div>
+            </a>
+
+            <div class="sidebar-label">WORKSPACE</div>
+
+            <nav class="navigation">
+
+                <a href="#overview" class="nav-link active">
+                    <span class="nav-icon">◈</span>
+                    <span>Overview</span>
+                </a>
+
+                <a href="#network" class="nav-link">
+                    <span class="nav-icon">◎</span>
+                    <span>Network Graph</span>
+                </a>
+
+                <a href="#matrix" class="nav-link">
+                    <span class="nav-icon">▦</span>
+                    <span>Adjacency Matrix</span>
+                </a>
+
+                <a href="#analysis" class="nav-link">
+                    <span class="nav-icon">⌁</span>
+                    <span>Intelligence</span>
+                </a>
+
+                <a href="#simulator" class="nav-link">
+                    <span class="nav-icon">⌘</span>
+                    <span>Simulator</span>
+                </a>
+
+            </nav>
+
+            <div class="sidebar-label">INFORMATION</div>
+
+            <nav class="navigation">
+                <a href="#methodology" class="nav-link">
+                    <span class="nav-icon">◉</span>
+                    <span>Methodology</span>
+                </a>
+
+                <a href="#about" class="nav-link">
+                    <span class="nav-icon">ⓘ</span>
+                    <span>About Project</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <div class="system-card">
+                    <div class="system-status">
+                        <span class="status-dot"></span>
+                        SYSTEM OPERATIONAL
+                    </div>
+
+                    <p>All analytical modules ready.</p>
+
+                    <div class="system-version">
+                        <span>VERSION</span>
+                        <span>1.0.0</span>
+                    </div>
+                </div>
+
+                <div class="profile">
+                    <div class="profile-avatar">SP</div>
+
+                    <div class="profile-info">
+                        <h4>Sabarish P</h4>
+                        <p>PROJECT DEVELOPER</p>
+                    </div>
+
+                    <span class="profile-menu">⋮</span>
+                </div>
+
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+            <header class="topbar">
+
+                <div class="topbar-left">
+                    <button class="menu-toggle" id="menuToggle" aria-label="Toggle sidebar">
+                        ☰
+                    </button>
+
+                    <div class="breadcrumb">
+                        <span>Workspace</span>
+                        <span class="breadcrumb-separator">/</span>
+                        <strong>Overview</strong>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+
+                    <div class="environment-badge">
+                        <span class="status-dot"></span>
+                        DEMO ENVIRONMENT
+                    </div>
+
+                    <button class="icon-button" id="themeInfo" title="System information">
+                        ⓘ
+                    </button>
+
+                    <div class="topbar-avatar">SP</div>
+
+                </div>
+
+            </header>
+
+            <!-- CONTENT -->
+            <div class="content-area">
+
+                <!-- OVERVIEW -->
+                <section id="overview" class="section">
+
+                    <div class="hero-section">
+
+                        <div class="hero-content">
+
+                            <div class="eyebrow">
+                                <span class="eyebrow-line"></span>
+                                GRAPH-BASED INTELLIGENCE PLATFORM
+                            </div>
+
+                            <h1>
+                                Understand the
+                                <span>Connections.</span>
+                                Discover the Patterns.
+                            </h1>
+
+                            <p>
+                                Explore social network structures through graph theory,
+                                adjacency matrices and intelligent connection analysis.
+                            </p>
+
+                            <div class="hero-actions">
+
+                                <a href="#network" class="primary-button">
+                                    Explore Network
+                                    <span>↗</span>
+                                </a>
+
+                                <a href="#matrix" class="secondary-button">
+                                    View Matrix
+                                    <span>▦</span>
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                        <div class="hero-visual">
+
+                            <div class="visual-orbit orbit-one"></div>
+                            <div class="visual-orbit orbit-two"></div>
+                            <div class="visual-orbit orbit-three"></div>
+
+                            <div class="visual-center">
+                                <span>GRAPH</span>
+                                <strong>G</strong>
+                                <span>INTELLIGENCE</span>
+                            </div>
+
+                            <div class="orbit-node node-one"></div>
+                            <div class="orbit-node node-two"></div>
+                            <div class="orbit-node node-three"></div>
+                            <div class="orbit-node node-four"></div>
+                            <div class="orbit-node node-five"></div>
+
+                        </div>
+
+                        <div class="hero-decoration">SNI / 001</div>
+
+                    </div>
+
+                    <!-- STATISTICS -->
+                    <div class="section-heading">
+
+                        <div>
+                            <span class="section-kicker">NETWORK OVERVIEW</span>
+                            <h2>System Analytics</h2>
+                        </div>
+
+                        <span class="live-label">
+                            <span class="status-dot"></span>
+                            LIVE ANALYSIS
+                        </span>
+
+                    </div>
+
+                    <div class="stats-grid">
+
+                        <article class="stat-card">
+                            <div class="stat-top">
+                                <span class="stat-icon">◎</span>
+                                <span class="stat-tag">NODES</span>
+                            </div>
+
+                            <h3 id="totalNodes">06</h3>
+                            <p>Total Network Nodes</p>
+                            <div class="stat-bottom">Registered entities</div>
+                        </article>
+
+                        <article class="stat-card">
+                            <div class="stat-top">
+                                <span class="stat-icon">⌁</span>
+                                <span class="stat-tag">EDGES</span>
+                            </div>
+
+                            <h3 id="totalEdges">07</h3>
+                            <p>Total Connections</p>
+                            <div class="stat-bottom">Network relationships</div>
+                        </article>
+
+                        <article class="stat-card">
+                            <div class="stat-top">
+                                <span class="stat-icon">▦</span>
+                                <span class="stat-tag">MATRIX</span>
+                            </div>
+
+                            <h3 id="matrixSize">6 × 6</h3>
+                            <p>Matrix Dimensions</p>
+                            <div class="stat-bottom">Adjacency representation</div>
+                        </article>
+
+                        <article class="stat-card">
+                            <div class="stat-top">
+                                <span class="stat-icon">◈</span>
+                                <span class="stat-tag">DENSITY</span>
+                            </div>
+
+                            <h3 id="networkDensity">46.67%</h3>
+                            <p>Network Density</p>
+                            <div class="stat-bottom">Connection distribution</div>
+                        </article>
+
+                    </div>
+
+                </section>
+
+                <!-- NETWORK GRAPH -->
+                <section id="network" class="section dashboard-section">
+
+                    <div class="section-heading">
+
+                        <div>
+                            <span class="section-kicker">VISUAL INTELLIGENCE</span>
+                            <h2>Network Topology</h2>
+                            <p>Visual representation of relationships between network nodes.</p>
+                        </div>
+
+                        <div class="section-actions">
+                            <button class="small-button" id="resetGraph">
+                                ↻ Reset
+                            </button>
+
+                            <button class="small-button primary-small" id="refreshGraph">
+                                Refresh Analysis ↗
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <div class="panel graph-panel">
+
+                        <div class="panel-header">
+                            <div>
+                                <h3>Connection Map</h3>
+                                <p>Interactive graph visualization</p>
+                            </div>
+
+                            <div class="graph-legend">
+                                <span><i class="legend-dot blue"></i> Node</span>
+                                <span><i class="legend-dot purple"></i> Connection</span>
+                            </div>
+                        </div>
+
+                        <div class="graph-container" id="graphContainer">
+
+                            <canvas id="networkCanvas">
+                                Your browser does not support canvas.
+                            </canvas>
+
+                            <div class="graph-placeholder" id="graphPlaceholder">
+                                <span>◈</span>
+                                <p>Network visualization will appear here.</p>
+                            </div>
+
+                        </div>
+
+                        <div class="graph-footer">
+                            <span>GRAPH TYPE: UNDIRECTED</span>
+                            <span>DATA: SIMULATED</span>
+                            <span id="graphStatus">STATUS: READY</span>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- ADJACENCY MATRIX -->
+                <section id="matrix" class="section dashboard-section">
+
+                    <div class="section-heading">
+
+                        <div>
+                            <span class="section-kicker">MATHEMATICAL ENGINE</span>
+                            <h2>Adjacency Matrix</h2>
+                            <p>Representing network relationships through matrix operations.</p>
+                        </div>
+
+                        <button class="small-button" id="exportMatrix">
+                            ↓ Export CSV
+                        </button>
+
+                    </div>
+
+                    <div class="panel matrix-panel">
+
+                        <div class="panel-header">
+
+                            <div>
+                                <h3>Matrix Representation</h3>
+                                <p>Binary adjacency matrix</p>
+                            </div>
+
+                            <div class="matrix-indicator">
+                                <span class="status-dot"></span>
+                                GENERATED
+                            </div>
+
+                        </div>
+
+                        <div class="matrix-info">
+                            <div>
+                                <span>MATRIX TYPE</span>
+                                <strong>Square Matrix</strong>
+                            </div>
+
+                            <div>
+                                <span>VALUES</span>
+                                <strong>0 / 1</strong>
+                            </div>
+
+                            <div>
+                                <span>PROPERTY</span>
+                                <strong>Symmetric</strong>
+                            </div>
+                        </div>
+
+                        <div class="matrix-wrapper" id="matrixContainer">
+
+                            <div class="matrix-placeholder">
+                                Matrix will be generated automatically.
+                            </div>
+
+                        </div>
+
+                        <div class="matrix-legend">
+                            <span><i class="matrix-cell-zero"></i> 0 — No Connection</span>
+                            <span><i class="matrix-cell-one"></i> 1 — Connected</span>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- INTELLIGENCE -->
+                <section id="analysis" class="section dashboard-section">
+
+                    <div class="section-heading">
+                        <div>
+                            <span class="section-kicker">ADVANCED ANALYTICS</span>
+                            <h2>Network Intelligence</h2>
+                            <p>Discover important structural characteristics of the network.</p>
+                        </div>
+                    </div>
+
+                    <div class="analysis-grid">
+
+                        <article class="panel analysis-card">
+
+                            <div class="analysis-icon">◉</div>
+
+                            <span class="section-kicker">CENTRALITY ANALYSIS</span>
+
+                            <h3>Most Connected Node</h3>
+
+                            <div class="analysis-result" id="centralNode">
+                                Calculating...
+                            </div>
+
+                            <p>
+                                Identifies the node with the highest number
+                                of direct connections.
+                            </p>
+
+                        </article>
+
+                        <article class="panel analysis-card">
+
+                            <div class="analysis-icon purple-icon">⌁</div>
+
+                            <span class="section-kicker">CONNECTIVITY ANALYSIS</span>
+
+                            <h3>Network Connectivity</h3>
+
+                            <div class="analysis-result" id="connectivityResult">
+                                Calculating...
+                            </div>
+
+                            <p>
+                                Examines whether network nodes can reach
+                                one another through connections.
+                            </p>
+
+                        </article>
+
+                        <article class="panel analysis-card">
+
+                            <div class="analysis-icon green-icon">◈</div>
+
+                            <span class="section-kicker">PATTERN ANALYSIS</span>
+
+                            <h3>Connection Patterns</h3>
+
+                            <div class="analysis-result" id="patternResult">
+                                Calculating...
+                            </div>
+
+                            <p>
+                                Highlights unusual structural patterns
+                                in the simulated network.
+                            </p>
+
+                        </article>
+
+                    </div>
+
+                    <div class="panel findings-panel">
+
+                        <div class="panel-header">
+                            <div>
+                                <h3>Intelligence Findings</h3>
+                                <p>Automatically generated analytical observations</p>
+                            </div>
+
+                            <span class="finding-count" id="findingCount">03 FINDINGS</span>
+                        </div>
+
+                        <div id="findingsList" class="findings-list">
+                            <p>Analytical findings will appear here.</p>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- SIMULATOR -->
+                <section id="simulator" class="section dashboard-section">
+
+                    <div class="section-heading">
+                        <div>
+                            <span class="section-kicker">INTERACTIVE WORKSPACE</span>
+                            <h2>Network Simulator</h2>
+                            <p>Create nodes and explore how network connections change.</p>
+                        </div>
+                    </div>
+
+                    <div class="simulator-grid">
+
+                        <div class="panel simulator-panel">
+
+                            <div class="panel-header">
+                                <div>
+                                    <h3>Manage Connections</h3>
+                                    <p>Modify the simulated network</p>
+                                </div>
+                            </div>
+
+                            <form id="connectionForm" class="simulator-form">
+
+                                <label for="sourceNode">Source Node</label>
+
+                                <select id="sourceNode" required>
+                                    <option value="">Select source</option>
+                                </select>
+
+                                <label for="targetNode">Target Node</label>
+
+                                <select id="targetNode" required>
+                                    <option value="">Select target</option>
+                                </select>
+
+                                <button type="submit" class="primary-button full-button">
+                                    + Create Connection
+                                </button>
+
+                            </form>
+
+                            <div class="form-divider"></div>
+
+                            <form id="nodeForm" class="simulator-form">
+
+                                <label for="newNodeName">New Node Name</label>
+
+                                <input
+                                    type="text"
+                                    id="newNodeName"
+                                    placeholder="Enter a node name"
+                                    maxlength="20"
+                                    required
+                                >
+
+                                <button type="submit" class="secondary-button full-button">
+                                    + Add Network Node
+                                </button>
+
+                            </form>
+
+                            <div id="simulatorMessage" class="simulator-message" role="status"></div>
+
+                        </div>
+
+                        <div class="panel simulator-info">
+
+                            <span class="section-kicker">SIMULATION GUIDE</span>
+
+                            <h3>How it works</h3>
+
+                            <div class="guide-step">
+                                <span>01</span>
+                                <div>
+                                    <strong>Create Nodes</strong>
+                                    <p>Add entities to your social network.</p>
+                                </div>
+                            </div>
+
+                            <div class="guide-step">
+                                <span>02</span>
+                                <div>
+                                    <strong>Establish Connections</strong>
+                                    <p>Connect two different network nodes.</p>
+                                </div>
+                            </div>
+
+                            <div class="guide-step">
+                                <span>03</span>
+                                <div>
+                                    <strong>Analyse Results</strong>
+                                    <p>Observe changes in the matrix and graph.</p>
+                                </div>
+                            </div>
+
+                            <button id="resetNetwork" class="danger-button">
+                                ↻ Restore Default Network
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- METHODOLOGY -->
+                <section id="methodology" class="section dashboard-section">
+
+                    <div class="section-heading">
+                        <div>
+                            <span class="section-kicker">MATHEMATICAL FOUNDATION</span>
+                            <h2>Methodology</h2>
+                            <p>The mathematical principles behind the intelligence engine.</p>
+                        </div>
+                    </div>
+
+                    <div class="panel methodology-panel">
+
+                        <div class="methodology-intro">
+                            <span class="formula-label">GRAPH THEORY</span>
+                            <h3>Representing Relationships Mathematically</h3>
+                            <p>
+                                A social network can be represented as a graph
+                                consisting of vertices and edges.
+                            </p>
+                        </div>
+
+                        <div class="formula-box">
+                            <span>ADJACENCY MATRIX</span>
+                            <div class="formula">
+                                A = [ a<sub>ij</sub> ]
+                            </div>
+                            <p>
+                                a<sub>ij</sub> = 1 when nodes i and j are connected;
+                                otherwise, a<sub>ij</sub> = 0.
+                            </p>
+                        </div>
+
+                        <div class="formula-properties">
+
+                            <div>
+                                <strong>01</strong>
+                                <h4>Square Matrix</h4>
+                                <p>Rows and columns represent the same set of nodes.</p>
+                            </div>
+
+                            <div>
+                                <strong>02</strong>
+                                <h4>Symmetry</h4>
+                                <p>Undirected graphs have symmetric adjacency matrices.</p>
+                            </div>
+
+                            <div>
+                                <strong>03</strong>
+                                <h4>Degree</h4>
+                                <p>The row sum gives the number of direct connections.</p>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- ABOUT -->
+                <section id="about" class="section dashboard-section">
+
+                    <div class="about-banner">
+
+                        <div class="about-content">
+                            <span class="section-kicker">ABOUT THE PROJECT</span>
+
+                            <h2>
+                                Turning Mathematical
+                                <span>Connections</span>
+                                Into Intelligence.
+                            </h2>
+
+                            <p>
+                                Social Network Intelligence is an educational
+                                project demonstrating graph theory and
+                                adjacency matrix applications through
+                                interactive network analysis.
+                            </p>
+                        </div>
+
+                        <div class="about-mark">SNI</div>
+
+                    </div>
+
+                    <div class="project-credits">
+
+                        <div>
+                            <span>PROJECT TITLE</span>
+                            <strong>Social Network Intelligence</strong>
+                        </div>
+
+                        <div>
+                            <span>DEVELOPED BY</span>
+                            <strong>Sabarish P</strong>
+                        </div>
+
+                        <div>
+                            <span>DEPARTMENT</span>
+                            <strong>Information Technology</strong>
+                        </div>
+
+                        <div>
+                            <span>INSTITUTION</span>
+                            <strong>Nehru Institute of Technology</strong>
+                        </div>
+
+                        <div>
+                            <span>TECHNOLOGY</span>
+                            <strong>HTML · CSS · JavaScript</strong>
+                        </div>
+
+                        <div>
+                            <span>HOSTING</span>
+                            <strong>GitHub Pages</strong>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- FOOTER -->
+                <footer class="footer">
+
+                    <div class="footer-brand">
+                        <strong>SNI<span>.</span></strong>
+                        <p>Social Network Intelligence</p>
+                    </div>
+
+                    <p>
+                        Designed & Developed by Sabarish P
+                    </p>
+
+                    <span>© 2026 · EDUCATIONAL PROJECT</span>
+
+                </footer>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- NOTIFICATION -->
+    <div id="notification" class="notification" role="status" aria-live="polite">
+        <span class="notification-icon">✓</span>
+        <span id="notificationText">Operation completed.</span>
+    </div>
+
+</body>
+</html>
